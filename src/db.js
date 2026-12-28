@@ -1,5 +1,6 @@
 import crypto from 'node:crypto';
-import { rm } from 'node:fs/promises';
+import { homedir } from 'node:os';
+import { join } from 'node:path';
 import { seedItems, seedSettings } from './seed.js';
 
 let db;
@@ -16,10 +17,8 @@ export async function initDb() {
     throw new Error('DATABASE_URL kiritilmagan');
   } else {
     const { PGlite } = await import('@electric-sql/pglite');
-    const dir = process.env.PGLITE_DIR || '.data';
-    // Server keskin to'xtasa, qulf fayli qoladi va mahalliy baza qayta ochilmaydi
-    await rm(`${dir}/postmaster.pid`, { force: true });
-    db = new PGlite(dir);
+    // Loyiha papkasida emas: OneDrive uni "faqat o'qish" qilib qo'yadi va baza qayta ochilmaydi
+    db = new PGlite(process.env.PGLITE_DIR || join(homedir(), '.oquv-markaz-data'));
   }
 
   for (const sql of [

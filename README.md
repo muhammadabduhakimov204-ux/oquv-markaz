@@ -12,7 +12,7 @@ Uch tilli (o‘zbek, rus, ingliz) sayt va admin panel. Node.js, Express, Postgre
 2. `.env.example` nusxasini `.env` deb saqlang va `ADMIN_PASSWORD` yozing (kamida 10 belgi)
 3. `npm run dev`, so‘ng http://localhost:3000
 
-`DATABASE_URL` bo‘sh bo‘lsa, ma’lumotlar `.data` papkasida saqlanadi. Testlar: `npm test`.
+`DATABASE_URL` bo‘sh bo‘lsa, ma’lumotlar foydalanuvchi papkasidagi `.oquv-markaz-data` ichida saqlanadi (OneDrive’dan tashqarida). Testlar: `npm test`.
 
 ## Serverda
 
