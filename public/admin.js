@@ -7,6 +7,7 @@ const el = (tag, props = {}, ...kids) => {
 const LANGS = ['uz', 'ru', 'en'];
 const STATUS = { new: 'Yangi', called: 'Bog‘lanildi', enrolled: 'Yozildi', rejected: 'Rad etdi' };
 const view = $('#view'), editor = $('#editor');
+const LOCAL = ['localhost', '127.0.0.1'].includes(location.hostname);
 let schema;
 
 function toast(msg, bad = false) {
@@ -168,7 +169,19 @@ async function showLeads() {
   };
   search.oninput = filter.onchange = paint;
   paint();
-  return [el('div', { className: 'head' }, el('h1', { textContent: 'Arizalar' }), search, filter,
+  // Yangi arizalar sahifani yangilamasdan chiqadi; yozilayotgan izohga tegilmaydi
+  let seen = JSON.stringify(leads);
+  const timer = setInterval(async () => {
+    if (!box.isConnected) return clearInterval(timer);
+    if (document.hidden || $('#app').hidden || box.contains(document.activeElement)) return;
+    const fresh = await api('/leads').catch(() => null);
+    if (!fresh || JSON.stringify(fresh) === seen || box.contains(document.activeElement)) return;
+    seen = JSON.stringify(fresh);
+    leads.splice(0, leads.length, ...fresh);
+    paint();
+  }, 20000);
+  return [LOCAL && el('p', { className: 'notice', textContent: 'Bu kompyuteringizdagi sinov nusxasi. Internetdagi saytdan yuborilgan arizalar bu yerda chiqmaydi: ularni internetdagi saytning admin panelida ko‘ring.' }),
+    el('div', { className: 'head' }, el('h1', { textContent: 'Arizalar' }), search, filter,
     el('a', { className: 'button', href: '/api/admin/leads.csv', textContent: 'Excelga yuklash' })), box];
 }
 
