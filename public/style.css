@@ -143,3 +143,10 @@ footer { background: var(--ink); color: #fff; padding: 2rem 0; border-top: 1px s
   .courses article { grid-template-columns: 1fr; gap: .75rem; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+.faq details { border-bottom: 1px solid #c3c8d3; }
+.faq summary { cursor: pointer; padding: 1.1rem 0; font-weight: 700; font-size: 1.15rem; display: flex; justify-content: space-between; gap: 1rem; list-style: none; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: "+"; font-size: 1.5rem; line-height: 1.1; font-weight: 400; }
+.faq [open] summary::after { content: "−"; }
+.faq details p { margin: 0 0 1.2rem; }

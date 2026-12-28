@@ -17,6 +17,7 @@ export const T = {
     testDone: 'Taxminiy darajangiz', correct: 'to‘g‘ri javob', testNote: 'Bu qisqa test. Aniq darajani ustoz suhbat orqali belgilaydi.', again: 'Qayta topshirish',
     noJs: 'Test uchun brauzerda JavaScript yoqilgan bo‘lishi kerak.',
     words: 'So‘zlar', quiz: 'Mashq', check: 'Tekshirish', right: 'To‘g‘ri', wrong: 'Xato. To‘g‘ri javob:', next: 'Keyingi dars', empty: 'Darslar tez orada qo‘shiladi.',
+    faqHead: 'Ko‘p so‘raladigan savollar',
     nf: 'Bunday sahifa yo‘q', home: 'Bosh sahifaga qaytish',
   },
   ru: {
@@ -37,6 +38,7 @@ export const T = {
     testDone: 'Ваш примерный уровень', correct: 'правильных ответов', testNote: 'Это короткий тест. Точный уровень преподаватель определит в беседе.', again: 'Пройти ещё раз',
     noJs: 'Для теста в браузере должен быть включён JavaScript.',
     words: 'Слова', quiz: 'Упражнение', check: 'Проверить', right: 'Верно', wrong: 'Неверно. Правильный ответ:', next: 'Следующий урок', empty: 'Уроки скоро появятся.',
+    faqHead: 'Частые вопросы',
     nf: 'Такой страницы нет', home: 'Вернуться на главную',
   },
   en: {
@@ -57,6 +59,7 @@ export const T = {
     testDone: 'Your approximate level', correct: 'correct answers', testNote: 'This is a short test. A teacher will confirm your exact level in conversation.', again: 'Take it again',
     noJs: 'The test needs JavaScript to be enabled in your browser.',
     words: 'Words', quiz: 'Exercise', check: 'Check', right: 'Correct', wrong: 'Not quite. The answer is:', next: 'Next lesson', empty: 'Lessons are coming soon.',
+    faqHead: 'Common questions',
     nf: 'This page doesn’t exist', home: 'Back to the home page',
   },
 };

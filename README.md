@@ -16,5 +16,5 @@ Uch tilli (o‘zbek, rus, ingliz) sayt va admin panel. Node.js, Express, Postgre
 
 ## Serverda
 
-Render bepul web service (`render.yaml`) va Neon Postgres. Kerakli o‘zgaruvchilar: `DATABASE_URL`, `ADMIN_PASSWORD`.
+Render bepul web service (`render.yaml`) va Neon Postgres. Kerakli o‘zgaruvchilar: `DATABASE_URL`, `ADMIN_PASSWORD`. Ixtiyoriy: `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` (yangi ariza haqida xabar).
 Matnlar tarjimasi `src/i18n.js` faylida, qolgan hamma kontent admin panelda o‘zgaradi.

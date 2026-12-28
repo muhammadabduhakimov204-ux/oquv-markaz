@@ -2,6 +2,7 @@ import crypto from 'node:crypto';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { seedItems, seedSettings } from './seed.js';
+import { seedItems2 } from './seed2.js';
 
 let db;
 
@@ -39,10 +40,17 @@ export async function initDb() {
     [JSON.stringify(crypto.randomBytes(32).toString('hex'))]);
   if (first.length) {
     await query(`insert into settings values ('site', $1) on conflict do nothing`, [JSON.stringify(seedSettings)]);
-    for (const [type, list] of Object.entries(seedItems))
-      for (const [i, { sample = false, ...data }] of list.entries())
-        await query('insert into items (type, sort, sample, data) values ($1,$2,$3,$4)', [type, i, sample, JSON.stringify(data)]);
+    await addItems(seedItems);
   }
+  // Keyin qo'shilgan to'plam: eski bazaga ham bir marta yoziladi, o'chirilgan yozuvlar qaytmaydi
+  if ((await query(`insert into settings values ('seed2', 'true') on conflict do nothing returning key`)).length)
+    await addItems(seedItems2);
+}
+
+async function addItems(items) {
+  for (const [type, list] of Object.entries(items))
+    for (const [i, { sample = false, sort = i, ...data }] of list.entries())
+      await query('insert into items (type, sort, sample, data) values ($1,$2,$3,$4)', [type, sort, sample, JSON.stringify(data)]);
 }
 
 export const getSetting = async (key) => (await query('select value from settings where key=$1', [key]))[0]?.value;

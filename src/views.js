@@ -19,7 +19,7 @@ const entry = (word, ipa, pos, title, t) => `<header class="entry">
   <p class="headword" lang="en"><b>${word}</b> <span class="ipa">/${ipa}/</span> <i>${pos}</i> ${say(word, t)}</p>
 </header>`;
 
-function layout({ lang, site, path }, title, body, desc) {
+function layout({ lang, site, path, base }, title, body, desc) {
   const t = T[lang];
   const rest = path.replace(/^\/(uz|ru|en)(?=\/|$)/, '');
   const home = `/${lang}`;
@@ -34,7 +34,10 @@ function layout({ lang, site, path }, title, body, desc) {
 <meta name="description" content="${esc(desc || tr(site.intro, lang))}">
 <meta name="theme-color" content="#ffdd33">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-${LANGS.map((l) => `<link rel="alternate" hreflang="${l}" href="/${l}${esc(rest)}">`).join('')}
+<link rel="canonical" href="${esc(base + path)}">
+${LANGS.map((l) => `<link rel="alternate" hreflang="${l}" href="${esc(`${base}/${l}${rest}`)}">`).join('')}
+<meta property="og:type" content="website"><meta property="og:site_name" content="${esc(site.name)}">
+<meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc || tr(site.intro, lang))}"><meta property="og:url" content="${esc(base + path)}">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700;800&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap">
 <link rel="stylesheet" href="/style.css">
@@ -63,7 +66,7 @@ ${LANGS.map((l) => `<link rel="alternate" hreflang="${l}" href="/${l}${esc(rest)
 const lessonList = (lessons, lang) => `<ul class="lessons">${lessons.map((l) => `<li><a href="/${lang}/lessons/${l.id}">
   <span class="lvl">${esc(l.data.level)}</span><span>${esc(tr(l.data.title, lang))}</span></a></li>`).join('')}</ul>`;
 
-export function homePage(ctx, { courses, teachers, results, lessons }) {
+export function homePage(ctx, { courses, teachers, results, lessons, faq }) {
   const { lang, site } = ctx;
   const t = T[lang];
   const row = (k, v) => (v ? `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>` : '');
@@ -122,6 +125,11 @@ ${lessons.length ? `<section class="ink" id="learn"><div class="wrap split">
   <div>${entry('learn', 'lɜːn', 'verb', t.lessonsHead, t)}<p>${t.lessonsLead}</p>
   <p class="actions"><a class="btn yellow" href="/${lang}/lessons">${t.allLessons}</a></p></div>
   ${lessonList(lessons.slice(0, 5), lang)}
+</div></section>` : ''}
+
+${faq.length ? `<section id="faq" class="tint"><div class="wrap split">
+  ${entry('ask', 'ɑːsk', 'verb', t.faqHead, t)}
+  <div class="faq">${faq.map((x) => `<details><summary>${esc(tr(x.data.title, lang))}</summary>${paras(tr(x.data.answer, lang))}</details>`).join('')}</div>
 </div></section>` : ''}
 
 <section id="contact"><div class="wrap split">

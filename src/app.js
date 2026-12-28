@@ -2,7 +2,8 @@ import crypto from 'node:crypto';
 import express from 'express';
 import { getSetting, listItems, query, setSetting } from './db.js';
 import { LANGS, SETTINGS, TYPES, clean } from './schema.js';
-import { homePage, lessonPage, lessonsPage, notFoundPage, testPage } from './views.js';
+import { notifyLead } from './telegram.js';
+import { esc, homePage, lessonPage, lessonsPage, notFoundPage, testPage } from './views.js';
 
 const STATUSES = ['new', 'called', 'enrolled', 'rejected'];
 const SESSION_MS = 7 * 24 * 3600e3;
@@ -53,15 +54,23 @@ export async function createApp() {
     res.set('Cache-Control', 'public, max-age=31536000, immutable').type(img.mime).send(Buffer.from(img.data));
   });
 
+  const base = (req) => process.env.RENDER_EXTERNAL_URL || `${req.protocol}://${req.get('host')}`;
+  app.get('/robots.txt', (req, res) => res.type('text').send(`User-agent: *\nDisallow: /admin\nDisallow: /api/\nSitemap: ${base(req)}/sitemap.xml\n`));
+  app.get('/sitemap.xml', async (req, res) => {
+    const paths = ['', '/test', '/lessons', ...(await listItems('lessons')).map((l) => `/lessons/${l.id}`)];
+    const urls = LANGS.flatMap((l) => paths.map((p) => `<url><loc>${esc(`${base(req)}/${l}${p}`)}</loc></url>`));
+    res.type('application/xml').send(`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.join('')}</urlset>`);
+  });
+
   const page = (render) => async (req, res, next) => {
     if (!LANGS.includes(req.params.lang)) return next();
-    const html = await render({ lang: req.params.lang, site: await getSetting('site'), path: req.path }, req);
+    const html = await render({ lang: req.params.lang, site: await getSetting('site'), path: req.path.replace(/\/$/, ''), base: base(req) }, req);
     if (!html) return next();
     res.send(html);
   };
   app.get('/:lang', page(async (ctx) => {
-    const [courses, teachers, results, lessons] = await Promise.all(['courses', 'teachers', 'results', 'lessons'].map((t) => listItems(t)));
-    return homePage(ctx, { courses, teachers, results, lessons });
+    const [courses, teachers, results, lessons, faq] = await Promise.all(['courses', 'teachers', 'results', 'lessons', 'faq'].map((t) => listItems(t)));
+    return homePage(ctx, { courses, teachers, results, lessons, faq });
   }));
   app.get('/:lang/test', page((ctx) => testPage(ctx)));
   app.get('/:lang/lessons', page(async (ctx) => lessonsPage(ctx, await listItems('lessons'))));
@@ -81,8 +90,10 @@ export async function createApp() {
     if (digits < 9 || digits > 15 || /[^\d+()\s-]/.test(phone)) return res.status(400).json({ error: 'phone' });
     if (b.consent !== true) return res.status(400).json({ error: 'consent' });
     const age = Number.isInteger(Number(b.age)) && b.age >= 3 && b.age <= 99 ? Number(b.age) : null;
+    const lead = { name, phone, age, course: text(b.course, 200), message: text(b.message, 1000), level: text(b.level, 30) };
     await query('insert into leads (name, phone, age, course, message, level, lang) values ($1,$2,$3,$4,$5,$6,$7)',
-      [name, phone, age, text(b.course, 200), text(b.message, 1000), text(b.level, 30), LANGS.includes(b.lang) ? b.lang : 'uz']);
+      [...Object.values(lead), LANGS.includes(b.lang) ? b.lang : 'uz']);
+    notifyLead(lead); // kutilmaydi: Telegram ishlamasa ham ariza qabul qilinadi
     res.status(201).json({ ok: true });
   });
 
@@ -175,7 +186,7 @@ export async function createApp() {
   app.use(async (req, res) => {
     if (req.path.startsWith('/api/')) return res.status(404).json({ error: 'not_found' });
     const lang = LANGS.find((l) => req.path.startsWith(`/${l}/`)) || 'uz';
-    res.status(404).send(notFoundPage({ lang, site: await getSetting('site'), path: `/${lang}` }));
+    res.status(404).send(notFoundPage({ lang, site: await getSetting('site'), path: `/${lang}`, base: base(req) }));
   });
   app.use((err, req, res, next) => {
     const status = err.status || 500;

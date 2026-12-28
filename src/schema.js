@@ -44,6 +44,13 @@ export const TYPES = {
       { key: 'quiz', label: 'Mashq. Har qatorda: savol | to‘g‘ri javob | xato | xato', kind: 'lines' },
     ],
   },
+  faq: {
+    label: 'Savol-javob', one: 'savol',
+    fields: [
+      { key: 'title', label: 'Savol', kind: 'i18n', required: true },
+      { key: 'answer', label: 'Javob', kind: 'i18n', long: true, required: true },
+    ],
+  },
 };
 
 export const SETTINGS = [

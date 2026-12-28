@@ -64,6 +64,35 @@ test('kontent tahriri saytda ko‘rinadi, HTML ekranlanadi', async () => {
   assert.equal((await call('/api/admin/settings', 'PUT', { ...s, map: 'javascript:alert(1)' })).status, 400);
 });
 
+test('Telegram xabari yuboriladi, xatosi arizaga xalaqit bermaydi', async () => {
+  const real = globalThis.fetch;
+  const sent = [];
+  globalThis.fetch = (url, opt) => {
+    if (!String(url).startsWith('https://api.telegram.org/')) return real(url, opt);
+    sent.push(JSON.parse(opt.body));
+    return Promise.reject(new TypeError('tarmoq yo‘q'));
+  };
+  const lead = { name: 'Vali', phone: '+998901234567', consent: true, course: 'IELTS' };
+  try {
+    assert.equal((await call('/api/leads', 'POST', lead)).status, 201);
+    assert.equal(sent.length, 0); // sozlanmagan bo'lsa yuborilmaydi
+    Object.assign(process.env, { TELEGRAM_BOT_TOKEN: 'x', TELEGRAM_CHAT_ID: '7' });
+    assert.equal((await call('/api/leads', 'POST', lead)).status, 201);
+    assert.deepEqual(sent, [{ chat_id: '7', text: 'Yangi ariza\nIsm: Vali\nTelefon: +998901234567\nKurs: IELTS' }]);
+  } finally {
+    globalThis.fetch = real;
+    delete process.env.TELEGRAM_BOT_TOKEN; delete process.env.TELEGRAM_CHAT_ID;
+  }
+});
+
+test('yangi to‘plam bir marta qo‘shiladi, sitemap va robots bor', async () => {
+  const levels = (await (await call('/api/admin/items/lessons')).json()).map((l) => l.data.level);
+  assert.deepEqual(levels, ['A1', 'A1', 'A1', 'A1', 'A2', 'A2', 'A2', 'B1']);
+  assert.equal((await (await call('/api/admin/items/faq')).json()).length, 3);
+  assert.equal((await (await call('/sitemap.xml')).text()).match(/<loc>/g).length, 33);
+  assert.match(await (await call('/robots.txt')).text(), /Disallow: \/admin/);
+});
+
 test('rasm yuklanadi', async () => {
   const res = await fetch(`${base}/api/admin/images`, { method: 'POST', headers: { cookie, 'Content-Type': 'image/png' }, body: Buffer.from([1, 2, 3]) });
   const { url } = await res.json();
