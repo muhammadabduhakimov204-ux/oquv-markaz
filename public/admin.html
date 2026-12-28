@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Admin panel</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700;800&display=swap">
+<link rel="stylesheet" href="/admin.css">
+<script src="/admin.js" type="module"></script>
+</head>
+<body>
+<form id="login" hidden>
+  <h1>Admin panel</h1>
+  <label>Parol<input type="password" name="password" autocomplete="current-password" required></label>
+  <button class="main">Kirish</button>
+  <p class="err" role="alert"></p>
+</form>
+<div id="app" hidden>
+  <aside><strong>Admin panel</strong><nav id="nav"></nav>
+    <p><a href="/uz" target="_blank">Saytni ochish</a></p><button id="logout" type="button">Chiqish</button></aside>
+  <main id="view"></main>
+</div>
+<dialog id="editor"></dialog>
+<p id="toast" role="status"></p>
+</body>
+</html>
