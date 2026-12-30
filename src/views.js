@@ -32,21 +32,21 @@ function layout({ lang, site, path, base }, title, body, desc) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc || tr(site.intro, lang))}">
-<meta name="theme-color" content="#ffdd33">
+<meta name="theme-color" content="#06382a">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="canonical" href="${esc(base + path)}">
 ${LANGS.map((l) => `<link rel="alternate" hreflang="${l}" href="${esc(`${base}/${l}${rest}`)}">`).join('')}
 <meta property="og:type" content="website"><meta property="og:site_name" content="${esc(site.name)}">
 <meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc || tr(site.intro, lang))}"><meta property="og:url" content="${esc(base + path)}">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700;800&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700;800&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..600;1,8..60,400&display=swap">
 <link rel="stylesheet" href="/style.css">
 <script src="/site.js" defer></script>
 </head>
 <body>
 <header class="top">
   <div class="wrap bar">
-    <a class="brand" href="${home}">${esc(site.name)}</a>
+    <a class="brand" href="${home}"><img src="/favicon.svg" alt="" width="34" height="34">${esc(site.name)}</a>
     <nav class="links">${links}</nav>
     <nav class="langs" aria-label="Language">${LANGS.map((l) => `<a href="/${l}${esc(rest)}" hreflang="${l}" lang="${l}" title="${T[l].langName}"${l === lang ? ' aria-current="true"' : ''}>${l.toUpperCase()}</a>`).join('')}</nav>
     <a class="callbtn" href="${tel(site.phone)}" aria-label="${t.call}: ${esc(site.phone)}">${phoneIcon}<span>${esc(site.phone)}</span></a>
@@ -56,9 +56,10 @@ ${LANGS.map((l) => `<link rel="alternate" hreflang="${l}" href="${esc(`${base}/$
 <main>${body}</main>
 <footer><div class="wrap foot">
   <strong>${esc(site.name)}</strong>
-  <a href="${tel(site.phone)}">${esc(site.phone)}</a>
+  <nav aria-label="${t.menu}">${links}</nav>
+  <div class="reach"><a href="${tel(site.phone)}">${esc(site.phone)}</a>
   ${site.telegram ? `<a href="${esc(site.telegram)}" rel="noopener">Telegram</a>` : ''}
-  ${site.instagram ? `<a href="${esc(site.instagram)}" rel="noopener">Instagram</a>` : ''}
+  ${site.instagram ? `<a href="${esc(site.instagram)}" rel="noopener">Instagram</a>` : ''}</div>
 </div></footer>
 </body></html>`;
 }
@@ -75,16 +76,15 @@ export function homePage(ctx, { courses, teachers, results, lessons, faq }) {
     : `<span class="noimg" aria-hidden="true">${esc(name.slice(0, 1))}</span>`);
 
   const body = `
-<section class="hero"><div class="wrap">
-  <div class="giant" lang="en"><span class="word">speak</span>
-    <span class="giantmeta"><span class="ipa">/spiːk/</span> <i>verb</i> ${say('speak', t)}<br><span lang="${lang}">${t.speakDef}</span></span></div>
-  <div class="herotext">
+<section class="hero home"><div class="wrap stage">
+  <div>
     <h1>${esc(tr(site.headline, lang))}</h1>
-    <div>
-      <p>${esc(tr(site.intro, lang))}</p>
-      <p class="actions"><a class="btn" href="#contact">${t.signup}</a><a class="btn line" href="/${lang}/test">${t.takeTest}</a></p>
-    </div>
+    <p>${esc(tr(site.intro, lang))}</p>
+    <p class="actions"><a class="btn" href="#contact">${t.signup}</a><a class="btn line" href="/${lang}/test">${t.takeTest}</a></p>
   </div>
+  <div class="sound" lang="en"><span class="word">speak</span>
+    <span class="giantmeta"><span class="ipa">/spiːk/</span> <i>verb</i> <span lang="${lang}">${t.speakDef}</span></span>
+    ${say('speak', t)}</div>
 </div></section>
 
 ${courses.length ? `<section id="courses"><div class="wrap">
@@ -123,16 +123,16 @@ ${results.length ? `<section id="results"><div class="wrap">
 
 ${lessons.length ? `<section class="ink" id="learn"><div class="wrap split">
   <div>${entry('learn', 'lɜːn', 'verb', t.lessonsHead, t)}<p>${t.lessonsLead}</p>
-  <p class="actions"><a class="btn yellow" href="/${lang}/lessons">${t.allLessons}</a></p></div>
+  <p class="actions"><a class="btn" href="/${lang}/lessons">${t.allLessons}</a></p></div>
   ${lessonList(lessons.slice(0, 5), lang)}
 </div></section>` : ''}
 
-${faq.length ? `<section id="faq" class="tint"><div class="wrap split">
+${faq.length ? `<section id="faq"><div class="wrap split">
   ${entry('ask', 'ɑːsk', 'verb', t.faqHead, t)}
   <div class="faq">${faq.map((x) => `<details><summary>${esc(tr(x.data.title, lang))}</summary>${paras(tr(x.data.answer, lang))}</details>`).join('')}</div>
 </div></section>` : ''}
 
-<section id="contact"><div class="wrap split">
+<section id="contact" class="tint"><div class="wrap split">
   <div>
     ${entry('call', 'kɔːl', 'verb', t.contactHead, t)}
     <dl class="contacts">
